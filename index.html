@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Árbol de la familia</title>
+<title>Aurrekoetxea 🌳</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
@@ -37,7 +37,7 @@ noscript p{margin-top:18px}
 <body>
 <form id="puerta" autocomplete="on">
   <svg class="dibujo" viewBox="0 0 74 62" aria-hidden="true"><path d="M37 44V31M14 18v7q0 6 6 6h34q6 0 6-6v-7"/><rect x="1" y="1" width="26" height="17" rx="4" style="fill:#e4eff6"/><rect x="47" y="1" width="26" height="17" rx="4" style="fill:#fbece7"/><path d="M1 5q0-4 4-4h18q4 0 4 4z" style="fill:#1f5f86;stroke:none"/><path d="M47 5q0-4 4-4h18q4 0 4 4z" style="fill:#a3402b;stroke:none"/><rect x="24" y="44" width="26" height="17" rx="4" style="fill:#fff;stroke:#7d898f;stroke-width:1.4"/></svg>
-  <h1>Árbol de la familia</h1>
+  <h1>Aurrekoetxea <span aria-hidden="true">🌳</span></h1>
   <label for="clave">Contraseña</label>
   <div class="caja"><input id="clave" name="clave" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" required aria-describedby="dice"><button type="button" id="ver" aria-pressed="false" aria-label="Ver la contraseña">Ver</button></div>
   <label class="marca"><input type="checkbox" id="recuerda"> Recordarla en este aparato</label>
@@ -48,7 +48,7 @@ noscript p{margin-top:18px}
 <script>
 (()=>{
 'use strict';
-const S={"sal":"VabWJdFXhW/i0ovR/uUnOg==","vueltas":1000000,"sobre":"Eb5HkR3weU3mrbmnKKDMWksrZxLOxeX6ug9j407U7o6I80gIEybFheYx8v4jeeEC5ZYoDP1KiQIxD6dX","arbol":"arbol.bin?v=3a52b906a8f5"}; // sal, vueltas, llave envuelta y nombre del archivo cifrado: nada de esto se lee sin la contraseña
+const S={"sal":"VabWJdFXhW/i0ovR/uUnOg==","vueltas":1000000,"sobre":"Eb5HkR3weU3mrbmnKKDMWksrZxLOxeX6ug9j407U7o6I80gIEybFheYx8v4jeeEC5ZYoDP1KiQIxD6dX","arbol":"arbol.bin?v=1e0ddb717575"}; // sal, vueltas, llave envuelta y nombre del archivo cifrado: nada de esto se lee sin la contraseña
 const $=x=>document.getElementById(x), LUGAR='arbol-llave '+location.pathname.replace(/index\.html$/,''), SELLO=S.sal.slice(0,12)+' ', dice=$('dice'), entra=$('entra'), clave=$('clave');
 const deB64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)), aB64=b=>btoa(String.fromCharCode(...new Uint8Array(b))), letras=t=>new TextEncoder().encode(t);
 const memoria={lee(){try{return localStorage.getItem(LUGAR)}catch(_){return null}},pon(v){try{localStorage.setItem(LUGAR,v)}catch(_){}},quita(){try{localStorage.removeItem(LUGAR)}catch(_){}}};
