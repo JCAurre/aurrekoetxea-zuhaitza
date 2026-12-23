@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Árbol de la familia</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Se abre con la contraseña de la familia.">
+<style>
+:root{color-scheme:light;--fondo:#fcfaf7;--papel:#fff;--tinta:#1b2429;--gris:#56646c;--linea:#7d898f;--naranja:#d96c18;--rojo:#a3301b;--boton:#1b2429;--letrab:#fff}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--fondo:#12181b;--papel:#1b2327;--tinta:#eef2f3;--gris:#a9b6bd;--linea:#83929a;--naranja:#f28d40;--rojo:#ff9d85;--boton:#eef2f3;--letrab:#12181b}}
+*{box-sizing:border-box;margin:0}
+html{height:100%}
+body{min-height:100%;display:grid;place-items:center;padding:24px 18px 12vh;font:17px/1.45 "Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--fondo);color:var(--tinta);-webkit-text-size-adjust:100%}
+form{width:100%;max-width:380px}
+h1{font-size:29px;line-height:1.15;letter-spacing:-.015em;margin:16px 0 22px}
+.dibujo{display:block;width:74px;height:62px;fill:none;stroke:var(--linea);stroke-width:2.2}
+.dibujo rect{fill:var(--papel);stroke:none}
+label{font-weight:700}
+.caja{display:flex;margin:7px 0 14px;border:1.5px solid var(--linea);border-radius:13px;background:var(--papel);overflow:hidden}
+.caja:focus-within{outline:3px solid var(--naranja);outline-offset:1px}
+.caja input{flex:1;min-width:0;height:52px;padding:0 0 0 15px;border:0;background:none;color:inherit;font:inherit;font-size:18px;outline:none}
+.caja button{flex:none;min-width:88px;border:0;background:none;color:var(--gris);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.marca{display:flex;align-items:center;gap:11px;min-height:44px;font-weight:500;cursor:pointer}
+.marca input{width:22px;height:22px;flex:none;accent-color:var(--naranja)}
+.entra{display:block;width:100%;min-height:52px;margin-top:12px;border:0;border-radius:13px;background:var(--boton);color:var(--letrab);font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+.entra:disabled{opacity:.65;cursor:default}
+:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
+#dice{min-height:50px;margin-top:14px;color:var(--rojo);font-weight:600}
+#dice.bien{color:var(--gris);font-weight:500}
+noscript p{margin-top:18px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<form id="puerta" autocomplete="on">
+  <svg class="dibujo" viewBox="0 0 74 62" aria-hidden="true"><path d="M37 44V31M14 18v7q0 6 6 6h34q6 0 6-6v-7"/><rect x="1" y="1" width="26" height="17" rx="4" style="fill:#e4eff6"/><rect x="47" y="1" width="26" height="17" rx="4" style="fill:#fbece7"/><path d="M1 5q0-4 4-4h18q4 0 4 4z" style="fill:#1f5f86;stroke:none"/><path d="M47 5q0-4 4-4h18q4 0 4 4z" style="fill:#a3402b;stroke:none"/><rect x="24" y="44" width="26" height="17" rx="4" style="fill:#fff;stroke:#7d898f;stroke-width:1.4"/></svg>
+  <h1>Árbol de la familia</h1>
+  <label for="clave">Contraseña</label>
+  <div class="caja"><input id="clave" name="clave" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" required aria-describedby="dice"><button type="button" id="ver" aria-pressed="false" aria-label="Ver la contraseña">Ver</button></div>
+  <label class="marca"><input type="checkbox" id="recuerda"> Recordarla en este aparato</label>
+  <button class="entra" id="entra">Entrar</button>
+  <p id="dice" role="status" aria-live="polite"></p>
+  <noscript><p>Para entrar hace falta un navegador con JavaScript activado.</p></noscript>
+</form>
+<script>
+(()=>{
+'use strict';
+const S={"sal":"VabWJdFXhW/i0ovR/uUnOg==","vueltas":1000000,"sobre":"Eb5HkR3weU3mrbmnKKDMWksrZxLOxeX6ug9j407U7o6I80gIEybFheYx8v4jeeEC5ZYoDP1KiQIxD6dX","arbol":"arbol.bin?v=3a52b906a8f5"}; // sal, vueltas, llave envuelta y nombre del archivo cifrado: nada de esto se lee sin la contraseña
+const $=x=>document.getElementById(x), LUGAR='arbol-llave '+location.pathname.replace(/index\.html$/,''), SELLO=S.sal.slice(0,12)+' ', dice=$('dice'), entra=$('entra'), clave=$('clave');
+const deB64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)), aB64=b=>btoa(String.fromCharCode(...new Uint8Array(b))), letras=t=>new TextEncoder().encode(t);
+const memoria={lee(){try{return localStorage.getItem(LUGAR)}catch(_){return null}},pon(v){try{localStorage.setItem(LUGAR,v)}catch(_){}},quita(){try{localStorage.removeItem(LUGAR)}catch(_){}}};
+const di=(t,bien)=>{dice.textContent=t;dice.className=bien?'bien':''};
+const normal=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim(); // da igual con mayúsculas o sin ellas, y con acentos o sin ellos
+const abreGCM=(k,b,ad)=>crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:letras(ad)},k,b.slice(12));
+const comoLlave=b=>crypto.subtle.importKey('raw',b,'AES-GCM',false,['decrypt']);
+async function llave(c){ // de la contraseña sale la llave que abre el sobre, y dentro del sobre está la de los archivos
+  const m=await crypto.subtle.importKey('raw',letras(normal(c)),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:deB64(S.sal),iterations:S.vueltas},m,{name:'AES-GCM',length:256},false,['decrypt']);
+  return new Uint8Array(await abreGCM(k,deB64(S.sobre),'arbol-sobre-v1'));
+}
+async function trae(n){ const r=await fetch(n,{cache:'force-cache',credentials:'same-origin'}); if(!r.ok) throw new Error('red '+r.status); return new Uint8Array(await r.arrayBuffer()) }
+const fallo=t=>Object.assign(new Error(t),{red:true});
+async function abre(b){
+  const k=await comoLlave(b); let c; try{ c=await trae(S.arbol) }catch(_){ throw fallo('arbol') }
+  const t=new TextDecoder().decode(await abreGCM(k,c,'arbol')), casa=new Map();
+  window.arbolCofre=n=>{ if(!casa.has(n)){ const p=trae(n+'.bin').then(x=>abreGCM(k,x,'doc|'+n)).then(x=>URL.createObjectURL(new Blob([x],{type:'image/webp'}))); casa.set(n,p); p.catch(()=>casa.delete(n)) } return casa.get(n) };
+  if(memoria.lee()) window.arbolOlvida=()=>{ memoria.quita(); location.reload() };
+  const d=new DOMParser().parseFromString(t,'text/html'), js=[...d.querySelectorAll('script:not([type])')], cod=js.map(x=>x.textContent); js.forEach(x=>x.remove());
+  document.head.querySelectorAll('style').forEach(x=>x.remove()); d.querySelectorAll('noscript').forEach(x=>x.remove()); d.head.querySelectorAll('style').forEach(x=>document.head.append(document.importNode(x,true)));
+  document.body.replaceWith(document.importNode(d.body,true)); scrollTo(0,0); cod.forEach(x=>{ const s=document.createElement('script'); s.textContent=x; document.body.append(s) });
+}
+const cerrada=si=>{ entra.disabled=si; entra.textContent=si?'Abriendo…':'Entrar'; clave.readOnly=si };
+$('ver').addEventListener('click',()=>{ const v=clave.type==='password'; clave.type=v?'text':'password'; $('ver').textContent=v?'Ocultar':'Ver'; $('ver').setAttribute('aria-pressed',v); clave.focus() });
+$('puerta').addEventListener('submit',async ev=>{
+  ev.preventDefault(); if(entra.disabled) return; if(!normal(clave.value)){ di('Escribe la contraseña.'); return } di(''); clave.blur(); cerrada(true); let b=null;
+  try{ b=await llave(clave.value) }catch(_){ cerrada(false); di('No es esa contraseña. Prueba otra vez.'); clave.focus(); clave.select(); return }
+  if($('recuerda').checked) memoria.pon(SELLO+aB64(b)); else memoria.quita();
+  try{ await abre(b) }catch(e){ cerrada(false); di(e.red?'La contraseña está bien, pero el árbol no ha llegado. Mira si tienes conexión y prueba otra vez.':'Algo ha fallado al abrir el árbol. Vuelve a cargar la página.') }
+});
+addEventListener('popstate',()=>{ if($('puerta')&&history.state) history.back() }); // tras recargar, «Atrás» se salta los pasos viejos
+if(!(window.crypto&&crypto.subtle)){ cerrada(true); entra.textContent='Entrar'; di('Este navegador no puede abrir el árbol. Prueba con Safari o Chrome puestos al día.') }
+else { const g=memoria.lee(); if(g&&!g.startsWith(SELLO)){ memoria.quita(); di('La contraseña ha cambiado. Escribe la nueva.') } else if(g){ cerrada(true); $('recuerda').checked=true; abre(deB64(g.slice(SELLO.length))).catch(e=>{ cerrada(false); if(e.red) di('No hay conexión. Prueba otra vez dentro de un momento.'); else { memoria.quita(); di('La contraseña ha cambiado. Escribe la nueva.') } }) } }
+})();
+</script>
+</body>
+</html>
