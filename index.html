@@ -45,7 +45,7 @@ noscript p{margin-top:18px}
 <script>
 (()=>{
 'use strict';
-const S={"sal":"VabWJdFXhW/i0ovR/uUnOg==","vueltas":1000000,"sobre":"Eb5HkR3weU3mrbmnKKDMWksrZxLOxeX6ug9j407U7o6I80gIEybFheYx8v4jeeEC5ZYoDP1KiQIxD6dX","arbol":"arbol.bin?v=8a478b6d4b9d"}; // sal, vueltas, llave envuelta y nombre del archivo cifrado: nada de esto se lee sin la contraseña
+const S={"sal":"VabWJdFXhW/i0ovR/uUnOg==","vueltas":1000000,"sobre":"Eb5HkR3weU3mrbmnKKDMWksrZxLOxeX6ug9j407U7o6I80gIEybFheYx8v4jeeEC5ZYoDP1KiQIxD6dX","arbol":"arbol.bin?v=17d7f2900028"}; // sal, vueltas, llave envuelta y nombre del archivo cifrado: nada de esto se lee sin la contraseña
 const $=x=>document.getElementById(x), LUGAR='arbol-llave '+location.pathname.replace(/index\.html$/,''), SELLO=S.sal.slice(0,12)+' ', dice=$('dice'), entra=$('entra'), clave=$('clave');
 const deB64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)), aB64=b=>btoa(String.fromCharCode(...new Uint8Array(b))), letras=t=>new TextEncoder().encode(t);
 const memoria={lee(){try{return localStorage.getItem(LUGAR)}catch(_){return null}},pon(v){try{localStorage.setItem(LUGAR,v)}catch(_){}},quita(){try{localStorage.removeItem(LUGAR)}catch(_){}}};
@@ -63,7 +63,7 @@ const fallo=t=>Object.assign(new Error(t),{red:true});
 async function abre(b){
   const k=await comoLlave(b); let c; try{ c=await trae(S.arbol) }catch(_){ throw fallo('arbol') }
   const t=new TextDecoder().decode(await abreGCM(k,c,'arbol')), casa=new Map();
-  window.arbolCofre=n=>{ if(!casa.has(n)){ const p=trae(n+'.bin').then(x=>abreGCM(k,x,'doc|'+n)).then(x=>URL.createObjectURL(new Blob([x],{type:'image/webp'}))); casa.set(n,p); p.catch(()=>casa.delete(n)) } return casa.get(n) };
+  window.arbolCofre=(n,tipo='image/webp')=>{ if(!casa.has(n)){ const p=trae(n+'.bin').then(x=>abreGCM(k,x,'doc|'+n)).then(x=>URL.createObjectURL(new Blob([x],{type:tipo}))); casa.set(n,p); p.catch(()=>casa.delete(n)) } return casa.get(n) };
   if(memoria.lee()) window.arbolOlvida=()=>{ memoria.quita(); location.reload() };
   const d=new DOMParser().parseFromString(t,'text/html'), js=[...d.querySelectorAll('script:not([type])')], cod=js.map(x=>x.textContent); js.forEach(x=>x.remove());
   document.head.querySelectorAll('style').forEach(x=>x.remove()); d.querySelectorAll('noscript').forEach(x=>x.remove()); d.head.querySelectorAll('style').forEach(x=>document.head.append(document.importNode(x,true)));
