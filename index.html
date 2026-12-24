@@ -45,7 +45,7 @@ noscript p{margin-top:18px}
 <script>
 (()=>{
 'use strict';
-const S={"sal":"VabWJdFXhW/i0ovR/uUnOg==","vueltas":1000000,"sobre":"Eb5HkR3weU3mrbmnKKDMWksrZxLOxeX6ug9j407U7o6I80gIEybFheYx8v4jeeEC5ZYoDP1KiQIxD6dX","arbol":"arbol.bin?v=4a7ca1e361ff"}; // sal, vueltas, llave envuelta y nombre del archivo cifrado: nada de esto se lee sin la contraseña
+const S={"sal":"VabWJdFXhW/i0ovR/uUnOg==","vueltas":1000000,"sobre":"Eb5HkR3weU3mrbmnKKDMWksrZxLOxeX6ug9j407U7o6I80gIEybFheYx8v4jeeEC5ZYoDP1KiQIxD6dX","arbol":"arbol.bin?v=a80e10901998"}; // sal, vueltas, llave envuelta y nombre del archivo cifrado: nada de esto se lee sin la contraseña
 const $=x=>document.getElementById(x), LUGAR='arbol-llave '+location.pathname.replace(/index\.html$/,''), SELLO=S.sal.slice(0,12)+' ', dice=$('dice'), entra=$('entra'), clave=$('clave');
 const deB64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)), aB64=b=>btoa(String.fromCharCode(...new Uint8Array(b))), letras=t=>new TextEncoder().encode(t);
 const memoria={lee(){try{return localStorage.getItem(LUGAR)}catch(_){return null}},pon(v){try{localStorage.setItem(LUGAR,v)}catch(_){}},quita(){try{localStorage.removeItem(LUGAR)}catch(_){}}};
@@ -78,6 +78,11 @@ $('puerta').addEventListener('submit',async ev=>{
   try{ await abre(b) }catch(e){ cerrada(false); di(e.red?'La contraseña está bien, pero el árbol no ha llegado. Mira si tienes conexión y prueba otra vez.':'Algo ha fallado al abrir el árbol. Vuelve a cargar la página.') }
 });
 addEventListener('popstate',()=>{ if($('puerta')&&history.state) history.back() }); // tras recargar, «Atrás» se salta los pasos viejos
+// si el navegador ha guardado una versión vieja, trae la nueva y recarga: al entrar, si aún no se ha tocado nada; y al volver a una pestaña olvidada, si la contraseña está recordada
+{ let tocado=false, ida=0; ['pointerdown','keydown','input'].forEach(t=>addEventListener(t,()=>{tocado=true},{once:true,capture:true}));
+  const mira=async vuelve=>{ try{ const r=await fetch(location.pathname+location.search,{cache:'no-cache',credentials:'same-origin'}); if(!r.ok) return; const v=(/"arbol":"(arbol\.bin\?v=[0-9a-f]+)"/.exec(await r.text())||[])[1];
+    if(!v||v===S.arbol||(tocado&&!vuelve)||sessionStorage.getItem('arbol-visto')===v) return; sessionStorage.setItem('arbol-visto',v); location.reload() }catch(_){} };
+  if(/^http/.test(location.protocol)){ mira(false); document.addEventListener('visibilitychange',()=>{ if(document.hidden) ida=Date.now(); else if(ida&&Date.now()-ida>6e5&&memoria.lee()) mira(true) }) } }
 if(!(window.crypto&&crypto.subtle)){ cerrada(true); entra.textContent='Entrar'; di('Este navegador no puede abrir el árbol. Prueba con Safari o Chrome puestos al día.') }
 else { const g=memoria.lee(); if(g&&!g.startsWith(SELLO)){ memoria.quita(); di('La contraseña ha cambiado. Escribe la nueva.') } else if(g){ cerrada(true); $('recuerda').checked=true; abre(deB64(g.slice(SELLO.length))).catch(e=>{ cerrada(false); if(e.red) di('No hay conexión. Prueba otra vez dentro de un momento.'); else { memoria.quita(); di('La contraseña ha cambiado. Escribe la nueva.') } }) } }
 })();
