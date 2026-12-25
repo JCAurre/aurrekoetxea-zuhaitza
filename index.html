@@ -7,7 +7,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Se abre con la contraseña de la familia.">
 <style>
 :root{color-scheme:light;--fondo:#fcfaf7;--papel:#fff;--tinta:#1b2429;--gris:#56646c;--linea:#7d898f;--naranja:#d96c18;--rojo:#a3301b;--boton:#1b2429;--letrab:#fff}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--fondo:#12181b;--papel:#1b2327;--tinta:#eef2f3;--gris:#a9b6bd;--linea:#83929a;--naranja:#f28d40;--rojo:#ff9d85;--boton:#eef2f3;--letrab:#12181b}}
@@ -45,7 +44,7 @@ noscript p{margin-top:18px}
 <script>
 (()=>{
 'use strict';
-const S={"sal":"VabWJdFXhW/i0ovR/uUnOg==","vueltas":1000000,"sobre":"Eb5HkR3weU3mrbmnKKDMWksrZxLOxeX6ug9j407U7o6I80gIEybFheYx8v4jeeEC5ZYoDP1KiQIxD6dX","arbol":"arbol.bin?v=ecbd01dfff90"}; // sal, vueltas, llave envuelta y nombre del archivo cifrado: nada de esto se lee sin la contraseña
+const S={"sal":"VabWJdFXhW/i0ovR/uUnOg==","vueltas":1000000,"sobre":"Eb5HkR3weU3mrbmnKKDMWksrZxLOxeX6ug9j407U7o6I80gIEybFheYx8v4jeeEC5ZYoDP1KiQIxD6dX","arbol":"arbol.bin?v=29dbe5215db3"}; // sal, vueltas, llave envuelta y nombre del archivo cifrado: nada de esto se lee sin la contraseña
 const $=x=>document.getElementById(x), LUGAR='arbol-llave '+location.pathname.replace(/index\.html$/,''), SELLO=S.sal.slice(0,12)+' ', dice=$('dice'), entra=$('entra'), clave=$('clave');
 const deB64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)), aB64=b=>btoa(String.fromCharCode(...new Uint8Array(b))), letras=t=>new TextEncoder().encode(t);
 const memoria={lee(){try{return localStorage.getItem(LUGAR)}catch(_){return null}},pon(v){try{localStorage.setItem(LUGAR,v)}catch(_){}},quita(){try{localStorage.removeItem(LUGAR)}catch(_){}}};
